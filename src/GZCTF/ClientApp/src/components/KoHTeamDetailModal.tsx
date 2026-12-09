@@ -73,12 +73,6 @@ export const KoHTeamDetailModal: FC<KoHTeamDetailModalProps> = ({
             </Text>
             <Text size="xs">{t('game.content.koh.total')}</Text>
           </Stack>
-          <Stack gap={2}>
-            <Text fw="bold" size="sm" ff="monospace" c="dimmed">
-              {fmtPoints(team?.lastUnitDelta ?? 0)}
-            </Text>
-            <Text size="xs">{t('game.content.koh.last_round_score')}</Text>
-          </Stack>
           {jeopardyScore !== undefined && (
             <Stack gap={2}>
               <Text fw="bold" size="sm" ff="monospace">
@@ -95,7 +89,6 @@ export const KoHTeamDetailModal: FC<KoHTeamDetailModalProps> = ({
               <Table.Tr>
                 <Table.Th>{t('common.label.challenge')}</Table.Th>
                 <Table.Th>{t('game.content.koh.points')}</Table.Th>
-                <Table.Th>{t('game.content.koh.last_round_score')}</Table.Th>
                 <Table.Th>{t('game.content.koh.updated_at')}</Table.Th>
               </Table.Tr>
             </Table.Thead>
@@ -112,9 +105,6 @@ export const KoHTeamDetailModal: FC<KoHTeamDetailModalProps> = ({
                       </Table.Td>
                       <Table.Td ff="monospace" c="teal">
                         {fmtPoints(score?.points ?? 0)}
-                      </Table.Td>
-                      <Table.Td ff="monospace" c="dimmed">
-                        {fmtPoints(score?.lastUnitDelta ?? 0)}
                       </Table.Td>
                       <Table.Td ff="monospace" fz="sm">
                         {score?.lastReportAt ? dayjs(score.lastReportAt).format('L LT') : '-'}

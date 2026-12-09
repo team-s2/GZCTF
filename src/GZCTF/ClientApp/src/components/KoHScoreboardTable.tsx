@@ -306,14 +306,9 @@ export const KoHScoreboardTable: FC<KoHScoreboardProps> = ({ divisionId, setDivi
                           )
                           return (
                             <Table.Td key={challenge.challengeId} className={classes.mono}>
-                              <Group gap={6} wrap="nowrap" justify="center">
-                                <Text size="sm" fw="bold" c="teal">
-                                  {fmtPoints(cell?.points ?? 0)}
-                                </Text>
-                                <Text size="xs" c="dimmed">
-                                  {fmtPoints(cell?.lastUnitDelta ?? 0)}
-                                </Text>
-                              </Group>
+                              <Text size="sm" fw="bold" c="teal">
+                                {fmtPoints(cell?.points ?? 0)}
+                              </Text>
                             </Table.Td>
                           )
                         })
