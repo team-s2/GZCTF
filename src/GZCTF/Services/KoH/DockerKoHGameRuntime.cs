@@ -15,8 +15,7 @@ public sealed class DockerKoHGameRuntime(
             isTest
                 ? KoHRunnerConstants.TestVolumeName(sessionId)
                 : KoHRunnerConstants.GameVolumeName(challengeId),
-            KoHRunnerConstants.GameDataPath,
-            NetworkMode.Open));
+            KoHRunnerConstants.GameDataPath));
 
     public Task DeleteCredentialAsync(int challengeId, Guid sessionId, bool isTest,
         CancellationToken token = default) =>

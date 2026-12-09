@@ -33,7 +33,7 @@ public sealed class KubernetesKoHGameRuntime(
         await EnsureVolumeAsync(volumeName, storageLimit, token);
         await EnsureNetworkPolicyAsync(token);
 
-        return new(secretName, volumeName, KoHRunnerConstants.GameDataPath, NetworkMode.Isolated);
+        return new(secretName, volumeName, KoHRunnerConstants.GameDataPath);
     }
 
     public async Task DeleteCredentialAsync(int challengeId, Guid sessionId, bool isTest,

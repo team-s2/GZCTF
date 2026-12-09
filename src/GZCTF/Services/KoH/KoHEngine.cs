@@ -197,7 +197,7 @@ public sealed class KoHEngine(
                 CPUCount = challenge.CPUCount ?? 1,
                 MemoryLimit = challenge.MemoryLimit ?? 128,
                 StorageLimit = challenge.StorageLimit ?? 256,
-                NetworkMode = resources.NetworkMode,
+                NetworkMode = challenge.NetworkMode ?? NetworkMode.Open,
                 EnableTrafficCapture = false,
                 Role = KoHRunnerConstants.GameRole,
                 UseClusterFirstDns = true,

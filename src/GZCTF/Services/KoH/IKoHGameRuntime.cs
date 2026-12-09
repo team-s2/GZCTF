@@ -2,8 +2,7 @@ using System.Net.Sockets;
 
 namespace GZCTF.Services.KoH;
 
-public sealed record KoHGameResources(string? SecretName, string VolumeName, string MountPath,
-    NetworkMode NetworkMode);
+public sealed record KoHGameResources(string? SecretName, string VolumeName, string MountPath);
 
 /// <summary>
 /// Provider-specific resources needed by a KoH Game container.
