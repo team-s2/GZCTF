@@ -824,13 +824,21 @@ public class GameController(
         var koHTeam = koHBoard?.Teams
             .FirstOrDefault(t => t.TeamId == context.Participation!.TeamId);
 
+        var totalBoard = enabledKoHChallenges.Count == 0
+            ? null
+            : await kohScoreboardService.GetTotalScoreboardAsync(context.Game!, token);
+        var totalTeam = totalBoard?.Teams
+            .FirstOrDefault(t => t.TeamId == context.Participation!.TeamId);
+
         var lastModified = scoreboard.UpdateTimeUtc;
         if (koHBoard is not null && koHBoard.UpdateTimeUtc > lastModified)
             lastModified = koHBoard.UpdateTimeUtc;
+        if (totalBoard is not null && totalBoard.UpdateTimeUtc > lastModified)
+            lastModified = totalBoard.UpdateTimeUtc;
 
         var eTag = koHBoard is null
             ? GameETag(context.Game!.Id, lastModified)
-            : $"\"{context.Game!.Id}-{lastModified.ToUnixTimeSeconds():X}-{koHBoard.Version}\"";
+            : $"\"{context.Game!.Id}-{lastModified.ToUnixTimeSeconds():X}-{koHBoard.Version}-{totalBoard!.Version}\"";
 
         if (ContextHelper.IsNotModified(Request, Response, eTag, lastModified, true))
             return StatusCode(StatusCodes.Status304NotModified);
@@ -898,6 +906,10 @@ public class GameController(
         return Ok(new GameDetailModel
         {
             ScoreboardItem = boardItem,
+            TotalRank = totalTeam?.Rank ?? boardItem.Rank,
+            TotalDivisionRank = totalTeam?.DivisionRank ?? boardItem.DivisionRank,
+            TotalScore = totalTeam?.Total ?? boardItem.Score,
+            KoHScore = totalTeam?.KoHScore,
             TeamToken = context.Participation!.Token,
             Challenges = challenges,
             ChallengeCount = challenges.Sum(kv => kv.Value.Count()),

@@ -90,9 +90,13 @@ export const TeamRank: FC<CardProps> = (props) => {
           </Skeleton>
         </Group>
         <Group grow ta="center">
-          {item(t('game.label.score_table.rank_total'), rank?.rank || '-')}
-          {division && item(t('game.label.score_table.rank_division'), rank?.divisionRank)}
-          {item(t('game.label.score_table.score'), rank?.score)}
+          {item(t('game.label.score_table.rank_total'), teamInfo?.totalRank || rank?.rank || '-')}
+          {division &&
+            item(
+              t('game.label.score_table.rank_division'),
+              teamInfo?.totalDivisionRank ?? rank?.divisionRank
+            )}
+          {item(t('game.label.score_table.score'), teamInfo?.totalScore ?? rank?.score)}
           {item(t('game.label.score_table.solved_count'), rank?.solvedCount)}
         </Group>
         <Progress value={solved * 100} />

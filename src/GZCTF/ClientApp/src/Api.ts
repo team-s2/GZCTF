@@ -2214,6 +2214,20 @@ export interface GameDetailModel {
   /** Scoreboard information */
   rank?: ScoreboardItem | null;
   /**
+   * Overall rank on the combined Jeopardy + KoH scoreboard
+   * @format int32
+   */
+  totalRank?: number | null;
+  /**
+   * Division rank on the combined Jeopardy + KoH scoreboard
+   * @format int32
+   */
+  totalDivisionRank?: number | null;
+  /** Combined Jeopardy + KoH total score */
+  totalScore?: number | null;
+  /** KoH contribution to the combined score */
+  koHScore?: number | null;
+  /**
    * Team token
    * @minLength 1
    */

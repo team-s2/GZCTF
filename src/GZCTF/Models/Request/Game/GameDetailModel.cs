@@ -22,6 +22,26 @@ public class GameDetailModel
     public ScoreboardItem? ScoreboardItem { get; set; }
 
     /// <summary>
+    /// Overall rank on the combined Jeopardy + KoH scoreboard
+    /// </summary>
+    public int? TotalRank { get; set; }
+
+    /// <summary>
+    /// Division rank on the combined Jeopardy + KoH scoreboard
+    /// </summary>
+    public int? TotalDivisionRank { get; set; }
+
+    /// <summary>
+    /// Combined Jeopardy + KoH total score
+    /// </summary>
+    public decimal? TotalScore { get; set; }
+
+    /// <summary>
+    /// KoH contribution to the combined score
+    /// </summary>
+    public decimal? KoHScore { get; set; }
+
+    /// <summary>
     /// Team token
     /// </summary>
     [Required]
