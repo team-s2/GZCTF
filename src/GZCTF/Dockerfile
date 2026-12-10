@@ -1,9 +1,12 @@
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine AS build
+# Pin the runtime patch to the version Satori 20261026.1 was built against
+# (10.0.14-ci). The floating 10.0-alpine tag drifts to newer patches, and mixing
+# it with Satori's custom CoreLib/coreclr causes native crashes in ICU paths.
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.14-alpine3.24 AS build
 ARG TARGETPLATFORM
 COPY publish /build
 RUN cp -r /build/${TARGETPLATFORM} /publish
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine AS final
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.14-alpine3.24 AS final
 ARG TARGETPLATFORM
 
 ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false \
