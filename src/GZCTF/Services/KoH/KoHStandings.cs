@@ -55,22 +55,25 @@ public static class KoHStandings
     public static KoHChallengeStanding Calculate(KoHChallengeHistory history)
     {
         var raw = CalculateRaw(history);
+
+        if (!history.Config.Normalize)
+            return raw;
+
         var factor = GetNormalizationFactor(history.Config, raw.Totals);
 
-        return factor == 1m
-            ? raw
-            : raw with
-            {
-                Totals = ScaleValues(raw.Totals, factor),
-                LastDeltas = ScaleValues(raw.LastDeltas, factor),
-                NormalizationFactor = factor
-            };
+        return raw with
+        {
+            Totals = ScaleValues(raw.Totals, factor),
+            LastDeltas = ScaleValues(raw.LastDeltas, factor),
+            NormalizationFactor = factor
+        };
     }
 
     /// <summary>
     /// Factor that maps the highest raw total to <see cref="KoHChallengeConfig.NormalizeTarget"/>.
     /// Returns 1 when normalization is disabled or there is no data; returns 0 when no
-    /// positive score exists (normalization would invert negative values).
+    /// positive score exists (normalization would invert negative values). Scaled values
+    /// are clamped to zero, so normalized scores stay within 0..target.
     /// </summary>
     public static decimal GetNormalizationFactor(KoHChallengeConfig config,
         IReadOnlyDictionary<int, decimal> totals)
@@ -148,7 +151,8 @@ public static class KoHStandings
         IReadOnlyDictionary<int, decimal> values, decimal factor) =>
         values.Count == 0
             ? values
-            : values.ToDictionary(kv => kv.Key, kv => KoHScoring.RoundNormalized(kv.Value * factor));
+            : values.ToDictionary(kv => kv.Key,
+                kv => KoHScoring.RoundNormalized(Math.Max(0m, kv.Value * factor)));
 
     /// <summary>
     /// Builds cumulative per-team timelines across challenges.
@@ -242,7 +246,7 @@ public static class KoHStandings
     }
 
     private static decimal Contribution(KoHChallengeConfig config, decimal value) =>
-        config.Normalize ? KoHScoring.RoundNormalized(value) : value;
+        config.Normalize ? KoHScoring.RoundNormalized(Math.Max(0m, value)) : value;
 
     private static void Emit(Dictionary<int, List<KoHScorePoint>> timelines, int participationId,
         DateTimeOffset time, decimal score)
