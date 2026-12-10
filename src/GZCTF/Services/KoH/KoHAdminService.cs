@@ -539,7 +539,7 @@ public sealed class KoHAdminService(
 
     private static decimal ScalePoints(decimal points, decimal factor, bool normalize) =>
         normalize
-            ? KoHScoring.RoundNormalized(Math.Max(0m, points * factor))
+            ? KoHScoring.RoundNormalized(points * factor)
             : KoHScoring.Normalize(points * factor);
 
     private static decimal PointsFor(KoHRawResult result, KoHResultType resultType, decimal high, decimal low,

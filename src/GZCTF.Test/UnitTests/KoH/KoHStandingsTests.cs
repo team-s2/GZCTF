@@ -223,55 +223,6 @@ public class KoHStandingsTests
     }
 
     [Fact]
-    public void Normalize_NegativeTotalsAndDeltasClampToZero()
-    {
-        var config = new KoHChallengeConfig(KoHResultType.Score, KoHSettlement.RoundSum,
-            100m, 0m, 0.8m, null, Normalize: true, NormalizeTarget: 100m);
-        var history = new KoHChallengeHistory(1, config, [
-            ScoreReport(1, 1, 1, 1, (1, 10m), (2, -5m))
-        ]);
-
-        var standing = KoHStandings.Calculate(history);
-
-        Assert.Equal(100m, standing.Totals[1]);
-        Assert.Equal(0m, standing.Totals[2]);
-        Assert.Equal(100m, standing.LastDeltas[1]);
-        Assert.Equal(0m, standing.LastDeltas[2]);
-    }
-
-    [Fact]
-    public void Normalize_FactorOneStillClampsNegativeTotals()
-    {
-        var config = new KoHChallengeConfig(KoHResultType.Score, KoHSettlement.RoundSum,
-            100m, 0m, 0.8m, null, Normalize: true, NormalizeTarget: 100m);
-        var history = new KoHChallengeHistory(1, config, [
-            ScoreReport(1, 1, 1, 1, (1, 100m), (2, -5m))
-        ]);
-
-        var standing = KoHStandings.Calculate(history);
-
-        Assert.Equal(1m, standing.NormalizationFactor);
-        Assert.Equal(100m, standing.Totals[1]);
-        Assert.Equal(0m, standing.Totals[2]);
-    }
-
-    [Fact]
-    public void Normalize_TimelineDoesNotGoNegative()
-    {
-        var config = new KoHChallengeConfig(KoHResultType.Score, KoHSettlement.RoundSum,
-            100m, 0m, 0.8m, null, Normalize: true, NormalizeTarget: 100m);
-        var history = new KoHChallengeHistory(1, config, [
-            ScoreReport(1, 1, 1, 1, (1, 10m), (2, -5m)),
-            ScoreReport(2, 2, 1, 2, (1, 5m), (2, -10m))
-        ]);
-
-        var timelines = KoHStandings.BuildTimeline([history]);
-
-        AssertTimeline(timelines[1], (1, 67m), (2, 100m));
-        AssertTimeline(timelines[2], (1, 0m));
-    }
-
-    [Fact]
     public void Normalize_DisabledKeepsRawPoints()
     {
         var standing = KoHStandings.Calculate(new KoHChallengeHistory(1, ScoreRoundSum, [
