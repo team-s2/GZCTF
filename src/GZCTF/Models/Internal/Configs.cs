@@ -484,12 +484,6 @@ public class KubernetesConfig
     /// Schedule pods to a specific node
     /// </summary>
     public string? NodeName { get; set; }
-
-    /// <summary>
-    /// Prefer scheduling challenge pods to this node (soft node affinity, weight 100).
-    /// Does not pin the pod when the node is unavailable.
-    /// </summary>
-    public string? PreferredNode { get; set; }
 }
 
 /// <summary>
