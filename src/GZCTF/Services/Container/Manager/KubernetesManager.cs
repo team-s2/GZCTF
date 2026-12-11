@@ -97,6 +97,7 @@ public class KubernetesManager : IContainerManager
                     : new() { Nameservers = options.Dns ?? ["223.5.5.5", "114.114.114.114"] },
                 EnableServiceLinks = false,
                 NodeName = string.IsNullOrWhiteSpace(options.NodeName) ? null : options.NodeName,
+                Affinity = BuildNodeAffinity(options.PreferredNode),
                 Volumes = config.PersistentVolume is null
                     ? null
                     :
@@ -365,6 +366,35 @@ public class KubernetesManager : IContainerManager
             return false;
         }
     }
+
+    private static V1Affinity? BuildNodeAffinity(string? preferredNode) =>
+        string.IsNullOrWhiteSpace(preferredNode)
+            ? null
+            : new V1Affinity
+            {
+                NodeAffinity = new V1NodeAffinity
+                {
+                    PreferredDuringSchedulingIgnoredDuringExecution =
+                    [
+                        new V1PreferredSchedulingTerm
+                        {
+                            Weight = 100,
+                            Preference = new V1NodeSelectorTerm
+                            {
+                                MatchExpressions =
+                                [
+                                    new V1NodeSelectorRequirement
+                                    {
+                                        Key = "kubernetes.io/hostname",
+                                        OperatorProperty = "In",
+                                        Values = [preferredNode]
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            };
 
     private static IList<V1EnvVar> BuildContainerEnv(ContainerConfig config)
     {
