@@ -97,6 +97,7 @@ public class KubernetesManager : IContainerManager
                     : new() { Nameservers = options.Dns ?? ["223.5.5.5", "114.114.114.114"] },
                 EnableServiceLinks = false,
                 NodeName = string.IsNullOrWhiteSpace(options.NodeName) ? null : options.NodeName,
+                Affinity = BuildNodeAffinity(options.PreferredNode),
                 Volumes = config.PersistentVolume is null
                     ? null
                     :
@@ -126,9 +127,6 @@ public class KubernetesManager : IContainerManager
                                 }
                             ],
                         Ports = [new V1ContainerPort { ContainerPort = config.ExposedPort }],
-                        // Requests mirror limits so scheduling accounts for the
-                        // challenge's configured resources instead of overcommitting
-                        // nodes with 10m/32Mi placeholder requests.
                         Resources = new V1ResourceRequirements
                         {
                             Limits = new Dictionary<string, ResourceQuantity>
@@ -139,9 +137,7 @@ public class KubernetesManager : IContainerManager
                             },
                             Requests = new Dictionary<string, ResourceQuantity>
                             {
-                                ["cpu"] = new($"{config.CPUCount * 100}m"),
-                                ["memory"] = new($"{config.MemoryLimit}Mi"),
-                                ["ephemeral-storage"] = new($"{config.StorageLimit}Mi")
+                                ["cpu"] = new("10m"), ["memory"] = new("32Mi")
                             }
                         }
                     }
@@ -370,6 +366,35 @@ public class KubernetesManager : IContainerManager
             return false;
         }
     }
+
+    private static V1Affinity? BuildNodeAffinity(string? preferredNode) =>
+        string.IsNullOrWhiteSpace(preferredNode)
+            ? null
+            : new V1Affinity
+            {
+                NodeAffinity = new V1NodeAffinity
+                {
+                    PreferredDuringSchedulingIgnoredDuringExecution =
+                    [
+                        new V1PreferredSchedulingTerm
+                        {
+                            Weight = 100,
+                            Preference = new V1NodeSelectorTerm
+                            {
+                                MatchExpressions =
+                                [
+                                    new V1NodeSelectorRequirement
+                                    {
+                                        Key = "kubernetes.io/hostname",
+                                        OperatorProperty = "In",
+                                        Values = [preferredNode]
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            };
 
     private static IList<V1EnvVar> BuildContainerEnv(ContainerConfig config)
     {
